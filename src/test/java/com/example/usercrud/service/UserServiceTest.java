@@ -31,7 +31,7 @@ class UserServiceTest {
     private UserRepository userRepository;
 
     @Test
-    void save() {
+    void saveValidCallsRepositoryOnce() {
         UserRequestDto userRequestDto = new UserRequestDto(
                 "test",
                 "test@email.com",
@@ -52,7 +52,7 @@ class UserServiceTest {
     }
 
     @Test
-    void findById() {
+    void findByIdValidReturnsUserResponseDto() {
         Long id = 1L;
         User mockUser = mock(User.class);
 
@@ -64,7 +64,7 @@ class UserServiceTest {
     }
 
     @Test
-    void findAll() {
+    void findAllReturnsUserListResponseDto() {
         User mockUser = mock(User.class);
         when(userRepository.findAll()).thenReturn(List.of(mockUser));
 
@@ -75,12 +75,12 @@ class UserServiceTest {
     }
 
     @Test
-    void update() {
+    void updateValidReturnsUserResponseDto() {
         Long id = 1L;
 
         UserRequestDto userUpdate = new UserRequestDto(
                 "updated_name",
-                "updated@mail.com",
+                "updated@email.com",
                 30
         );
 
@@ -97,14 +97,14 @@ class UserServiceTest {
         verify(userRepository, times(1)).save(mockUser);
 
         verify(mockUser).setName("updated_name");
-        verify(mockUser).setEmail("updated@mail.com");
+        verify(mockUser).setEmail("updated@email.com");
         verify(mockUser).setAge(30);
 
         assertEquals(mockUpdatedUser.getId(), userResponseDto.id());
     }
 
     @Test
-    void updateNonexistent() {
+    void updateNonexistentThrowsUserNotFoundException() {
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> userService.update(1L, null));
@@ -113,7 +113,7 @@ class UserServiceTest {
     }
 
     @Test
-    void delete() {
+    void deleteValidCallsRepositoryOnce() {
         Long id = 1L;
 
         User mockUser = mock(User.class);
@@ -126,7 +126,7 @@ class UserServiceTest {
     }
 
     @Test
-    void deleteNonexistent() {
+    void deleteNonexistentThrowsUserNotFoundException() {
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class,  () -> userService.delete(1L));
